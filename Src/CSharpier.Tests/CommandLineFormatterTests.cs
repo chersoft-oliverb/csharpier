@@ -717,6 +717,20 @@ public class CommandLineFormatterTests
     }
 
     [Test]
+    public void Gitignore_Outside_Git_Worktree_Is_Not_Used()
+    {
+        var context = new TestContext();
+        context.WhenAFileExists("Sub/File.cs", UnformattedClassContent);
+        context.WhenAFileExists(".gitignore", "*.cs");
+        // In a git worktree, .git is a file (not a directory) containing a gitdir reference
+        context.WhenAFileExists("Sub/.git", "gitdir: /some/repo/.git/worktrees/Sub");
+
+        var result = Format(context, directoryOrFilePaths: "Sub");
+
+        result.OutputLines.FirstOrDefault().Should().StartWith("Formatted 1 files in ");
+    }
+
+    [Test]
     public void Gitignore_Can_Unignore_All_Directories()
     {
         var context = new TestContext();
